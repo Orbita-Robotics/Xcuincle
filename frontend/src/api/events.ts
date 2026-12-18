@@ -43,6 +43,7 @@ export interface PlanResponse {
   ok: boolean;
   total_seconds: number;
   steps: PlannedStep[];
+  frames: import("../preview/frames").Frame[];
 }
 
 export type QueueStatus = "pending" | "approved" | "rejected" | "running" | "done" | "failed" | "cancelled";
