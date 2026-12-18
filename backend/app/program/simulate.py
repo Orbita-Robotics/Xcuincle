@@ -25,6 +25,7 @@ class Frame:
     mode: str
     light: int
     step_id: str | None
+    gesture: str | None = None
 
     def as_dict(self) -> dict:
         return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in self.__dict__.items()}
@@ -39,8 +40,10 @@ def simulate(
     dt = 1.0 / hz
     frames: list[Frame] = []
 
+    gesture: str | None = None
+
     def snap(t: float, step_id: str | None) -> None:
-        frames.append(Frame(t, state.x, state.y, state.yaw, state.mode, state.light, step_id))
+        frames.append(Frame(t, state.x, state.y, state.yaw, state.mode, state.light, step_id, gesture))
 
     t = 0.0
     snap(t, None)
@@ -57,6 +60,11 @@ def simulate(
             else step.t_end - step.t_start
         if mode_during:
             state.mode = mode_during
+        if step.kind == "stand_up":
+            state.mode = "standing"  # posture changes at the start of the step (the preview animates it)
+        elif step.kind == "sit_down":
+            state.mode = "sitting"
+        gesture = str(step.params.get("name")) if step.kind == "gesture" else None
         elapsed = 0.0
         while elapsed < duration - 1e-9:
             d = min(dt, duration - elapsed)
@@ -64,12 +72,9 @@ def simulate(
             elapsed += d
             t += d
             snap(t, step.id)
-        if step.kind == "stand_up":
+        if mode_during:
             state.mode = "standing"
-        elif step.kind == "sit_down":
-            state.mode = "sitting"
-        elif mode_during:
-            state.mode = "standing"
+        gesture = None
         snap(t, step.id)
     return frames
 

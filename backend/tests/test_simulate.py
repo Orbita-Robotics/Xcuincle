@@ -49,3 +49,11 @@ def test_speed_is_clamped_in_simulation(example_dict):
 def test_voice_trigger_simulation(example):
     frames = simulate(example, "t2", settings=S)
     assert frames[-1].t == pytest.approx(3.0 + 1.0, abs=0.1)
+
+
+def test_gesture_name_and_posture_changes_at_step_start(example):
+    frames = simulate(example, settings=S)
+    assert {f.gesture for f in frames if f.mode == "gesture"} == {"hello", "dance1"}
+    assert all(f.gesture is None for f in frames if f.mode != "gesture")
+    first_stand = next(f for f in frames if f.step_id == "s1")
+    assert first_stand.mode == "standing"  # not "sitting" until the step ends
