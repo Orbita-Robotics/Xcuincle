@@ -36,3 +36,19 @@ def example_dict():
 @pytest.fixture
 def example(example_dict):
     return Program.model_validate(example_dict)
+
+
+@pytest.fixture(scope="session")
+def _fake_robot_session():
+    """One fake Go2 on DDS domain 1 / lo for the whole test run (the SDK factory is a singleton)."""
+    pytest.importorskip("unitree_sdk2py")
+    from app.drivers.fake_sport_server import FakeRobot
+
+    return FakeRobot().start(domain=1, iface="lo")
+
+
+@pytest.fixture
+def fake_robot(_fake_robot_session):
+    _fake_robot_session.reset()
+    _fake_robot_session.gesture_blocks = False
+    return _fake_robot_session
