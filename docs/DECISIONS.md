@@ -11,3 +11,5 @@ Deviations from the original brief and choices made along the way.
   and `set_light` (level 0-10; the Go2 `VuiClient` only exposes brightness).
 - **`walk` directions:** `forward`, `backward`, `left`, `right` (strafe). Rotation is `turn`.
 - **Estop posture:** `StopMove` followed by `BalanceStand`. `Damp` is never the default.
+- **Python env via `uv`.** `python3-venv` is not installed on the dev laptop, so `make install`
+  uses `uv venv` and `uv pip`.

@@ -1,8 +1,8 @@
 .PHONY: install test test-backend test-frontend types dev
 
 install:
-	python3 -m venv backend/.venv
-	backend/.venv/bin/pip install -e "backend[dev]"
+	uv venv --python 3.10 backend/.venv
+	uv pip install --python backend/.venv/bin/python -e "backend[dev]"
 	cd frontend && npm install
 
 types:
