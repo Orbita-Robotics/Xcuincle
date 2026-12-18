@@ -1,0 +1,20 @@
+# Everything in mock mode (no robot):  docker compose up --build
+# Open http://localhost:5173  (editor)   http://localhost:5173/#/operator  (operator)
+#
+# Real robot: see docker-compose.robot.yml and docs/ROBOT_DAY.md
+services:
+  backend:
+    build: ./backend
+    environment:
+      DRIVER: mock
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
