@@ -148,4 +148,3 @@ export function mountEditor(root: HTMLElement): { workspace: Blockly.WorkspaceSv
   window.addEventListener("resize", () => Blockly.svgResize(workspace));
   return { workspace };
 }
-

@@ -1,6 +1,4 @@
-import asyncio
 
-import pytest
 
 from app.drivers.mock import MockDriver
 from scripts import check_network, smoke_real
@@ -46,15 +44,15 @@ def test_dry_run_lists_checks_and_touches_nothing():
         raise AssertionError("dry run must not run commands")
 
     assert check_network.main(["--dry-run"], runner, lines.append) == 0
-    assert any("DRY RUN" in l for l in lines)
-    assert sum(1 for l in lines if l.strip()[:2] in {f"{i}." for i in range(1, 9)}) == 5
+    assert any("DRY RUN" in line for line in lines)
+    assert sum(1 for line in lines if line.strip()[:2] in {f"{i}." for i in range(1, 9)}) == 5
 
 
 def test_missing_interface_fails_fast():
     lines: list[str] = []
     code = check_network.main(["--iface", "definitely-not-an-iface"], lambda c: "", lines.append)
     assert code == 1
-    assert any("FAIL" in l for l in lines) and not any("ping" in l.lower() for l in lines)
+    assert any("FAIL" in line for line in lines) and not any("ping" in line.lower() for line in lines)
 
 
 # -- smoke_real -------------------------------------------------------------------------

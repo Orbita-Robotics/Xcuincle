@@ -9,7 +9,6 @@ import pytest
 from app.config import Settings
 from app.drivers.base import DriverError, RobotDriver
 from app.program.interpreter import Interpreter
-from app.program.model import Program
 
 
 def test_satisfies_protocol(harness):
