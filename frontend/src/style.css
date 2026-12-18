@@ -1,0 +1,39 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap");
+
+:root {
+  --indigo: #3730a3;
+  --indigo-dark: #1e1b4b;
+  --black: #0a0a0a;
+  --white: #ffffff;
+  --grey: #f4f4f7;
+  --danger: #dc2626;
+  --ok: #16a34a;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: "Montserrat", system-ui, sans-serif; color: var(--black); background: var(--white); }
+#app { height: 100%; display: flex; flex-direction: column; }
+
+header.bar { display: flex; gap: 12px; align-items: center; padding: 10px 16px; background: var(--indigo-dark); color: var(--white); }
+header.bar h1 { font-size: 18px; font-weight: 800; margin: 0 16px 0 0; }
+header.bar input { padding: 8px 10px; border-radius: 8px; border: 0; font: inherit; min-width: 180px; }
+header.bar .spacer { flex: 1; }
+
+button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; background: var(--white); color: var(--indigo-dark); }
+button.primary { background: var(--indigo); color: var(--white); }
+button.danger { background: var(--danger); color: var(--white); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+main.editor { flex: 1; display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+#workspace { min-height: 0; }
+aside.side { display: flex; flex-direction: column; border-left: 1px solid #e4e4ea; background: var(--grey); min-height: 0; }
+#preview { height: 300px; background: #e9e9f1; }
+#messages { padding: 12px 16px; font-size: 14px; overflow: auto; }
+#messages .ok { color: var(--ok); font-weight: 600; }
+#messages .err { color: var(--danger); }
+#messages li { margin-bottom: 6px; }
+
+@media (max-width: 900px) {
+  main.editor { grid-template-columns: 1fr; grid-template-rows: 1fr 260px; }
+  #preview { height: 160px; }
+}

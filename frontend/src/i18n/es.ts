@@ -47,6 +47,7 @@ export const ui = {
   editorTitle: "Arma tu programa",
   teamName: "Nombre del equipo",
   programName: "Nombre del programa",
+  defaultProgramName: "Mi programa",
   validate: "Revisar",
   sendToOperator: "Enviar al operador",
   valid: "Todo bien, el programa es válido.",

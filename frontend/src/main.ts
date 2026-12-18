@@ -1,3 +1,4 @@
-import { es } from "./i18n/es";
+import "./style.css";
+import { mountEditor } from "./editor";
 
-document.querySelector<HTMLDivElement>("#app")!.textContent = es.appTitle;
+mountEditor(document.querySelector<HTMLDivElement>("#app")!);

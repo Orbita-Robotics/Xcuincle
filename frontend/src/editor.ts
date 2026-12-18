@@ -1,0 +1,113 @@
+import * as Blockly from "blockly/core";
+import * as Es from "blockly/msg/es";
+import { ApiError, api } from "./api/client";
+import type { BlockError } from "./api/events";
+import { registerBlocks, toolbox } from "./blocks/definitions";
+import { stateToProgram, type WorkspaceState } from "./blocks/serializer";
+import { ui } from "./i18n/es";
+
+const STORAGE_KEY = "robobloques.workspace";
+
+export function mountEditor(root: HTMLElement): { workspace: Blockly.WorkspaceSvg } {
+  Blockly.setLocale(Es as unknown as Record<string, string>);
+  registerBlocks();
+
+  root.innerHTML = `
+    <header class="bar">
+      <h1>RoboBloques</h1>
+      <input id="team" placeholder="${ui.teamName}" />
+      <input id="pname" placeholder="${ui.programName}" />
+      <span class="spacer"></span>
+      <button id="validate">${ui.validate}</button>
+      <button id="send" class="primary">${ui.sendToOperator}</button>
+    </header>
+    <main class="editor">
+      <div id="workspace"></div>
+      <aside class="side">
+        <div id="preview" aria-label="${ui.preview}"></div>
+        <div id="messages"></div>
+      </aside>
+    </main>`;
+
+  const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
+  const workspace = Blockly.inject($("workspace"), {
+    toolbox,
+    trashcan: true,
+    grid: { spacing: 24, length: 2, colour: "#e5e5ee", snap: true },
+    zoom: { controls: true, wheel: true, startScale: 0.9 },
+  });
+
+  // Restore the last session (students may reload the page).
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const s = JSON.parse(saved) as { team: string; name: string; state: WorkspaceState };
+      $<HTMLInputElement>("team").value = s.team;
+      $<HTMLInputElement>("pname").value = s.name;
+      Blockly.serialization.workspaces.load(s.state, workspace);
+    }
+  } catch {
+    /* ignore corrupt storage */
+  }
+
+  const currentProgram = () =>
+    stateToProgram(Blockly.serialization.workspaces.save(workspace) as unknown as WorkspaceState, {
+      name: $<HTMLInputElement>("pname").value.trim() || ui.defaultProgramName,
+      team: $<HTMLInputElement>("team").value.trim() || undefined,
+    });
+
+  const persist = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        team: $<HTMLInputElement>("team").value,
+        name: $<HTMLInputElement>("pname").value,
+        state: Blockly.serialization.workspaces.save(workspace),
+      }));
+    } catch {
+      /* storage may be unavailable */
+    }
+  };
+  workspace.addChangeListener((e) => {
+    if (!e.isUiEvent) persist();
+  });
+
+  const messages = $("messages");
+  const say = (html: string) => (messages.innerHTML = html);
+
+  const showErrors = (errors: BlockError[]) => {
+    for (const b of workspace.getAllBlocks(false)) b.setWarningText(null);
+    for (const e of errors) workspace.getBlockById(e.id)?.setWarningText(e.message);
+    say(`<ul class="err">${errors.map((e) => `<li>${e.message}</li>`).join("")}</ul>`);
+  };
+
+  const check = async (): Promise<boolean> => {
+    const res = await api.validate(currentProgram());
+    if (res.ok) {
+      showErrors([]);
+      say(`<p class="ok">${ui.valid}</p>`);
+    } else {
+      showErrors(res.errors);
+    }
+    return res.ok;
+  };
+
+  const guard = (fn: () => Promise<void>) => async () => {
+    try {
+      await fn();
+    } catch (err) {
+      if (err instanceof ApiError && err.blockErrors.length) showErrors(err.blockErrors);
+      else say(`<p class="err">${ui.backendDown}</p>`);
+    }
+  };
+
+  $("validate").onclick = guard(async () => void (await check()));
+  $("send").onclick = guard(async () => {
+    if (!(await check())) return;
+    await api.submit(currentProgram());
+    say(`<p class="ok">${ui.sent}</p>`);
+  });
+
+  window.addEventListener("resize", () => Blockly.svgResize(workspace));
+  return { workspace };
+}
+
