@@ -90,7 +90,7 @@ def build_checks(iface: str, robot_ip: str, domain: int, run: Callable[..., str]
     return [
         ("Interface exists", lambda: check_interface_exists(iface)),
         ("Cable / link is up", lambda: check_link_up(iface)),
-        (f"Has a 192.168.123.x IP", lambda: check_ip(iface, run)),
+        ("Has a 192.168.123.x IP", lambda: check_ip(iface, run)),
         (f"Robot answers ping ({robot_ip})", lambda: check_ping(robot_ip, run)),
         ("DDS: robot state topic visible", lambda: check_dds(iface, domain)),
     ]
