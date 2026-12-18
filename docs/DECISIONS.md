@@ -64,3 +64,18 @@ SDK facts, read from `unitree_sdk2_python` @ `814556d` (the pinned commit; the p
   on domain 1 / `lo`.
 - The contract suite (`tests/contract`) runs identical behaviour tests on `MockDriver` and on
   `Go2SdkDriver` + fake server. The Go2 pose tolerance is wider (0.15 m) because it is measured through DDS.
+
+## Phase 6 (MuJoCo visualisation)
+
+- **Kinematic only.** `app/viz/go2_pose.py` gives joint angles and base attitude per mode/gesture; the
+  base x/y/yaw come from the same simulation as the 3D preview (`simulate()`), and the joints are
+  smoothed (0.18 s) so sit/stand/gesture transitions look continuous. The angles are hand-tuned
+  approximations, checked against the MJCF joint limits in tests. No physics, no walking controller.
+- **Model not vendored.** The mesh assets are large and Unitree's; `UNITREE_MUJOCO_DIR` / `--model`
+  points at a checkout (tested against `unitree_mujoco` @ `1eb6642`). The scene is built with `MjSpec`
+  (flat checker floor), not the repo's `scene.xml` (which has stairs and obstacles).
+- **Optional dependency.** `pip install -e 'backend[viz]'` (mujoco, imageio, imageio-ffmpeg). The MuJoCo
+  tests skip without it and without `UNITREE_MUJOCO_DIR`, so CI does not run them.
+- **`simulate()` changed slightly:** frames now carry `gesture`, and `stand_up`/`sit_down` change the
+  posture at the start of the step instead of at the end, so animations have the right target while the
+  step plays. `MockDriver` still changes mode when the action finishes.
