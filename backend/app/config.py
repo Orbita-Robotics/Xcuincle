@@ -9,6 +9,9 @@ class Settings(BaseSettings):
 
     driver: Literal["mock", "go2"] = "mock"
     iface: str = "enp3s0"
+    mock_time_scale: float = 1.0  # >1 runs the mock faster than real time (tests)
+    state_hz: float = 20.0
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     # Safety limits
     max_vx: float = 0.5  # m/s
