@@ -27,13 +27,29 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 main.editor { flex: 1; display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
 #workspace { min-height: 0; }
 aside.side { display: flex; flex-direction: column; border-left: 1px solid #e4e4ea; background: var(--grey); min-height: 0; }
-#preview { height: 300px; background: #e9e9f1; }
-#messages { padding: 12px 16px; font-size: 14px; overflow: auto; }
+.tabs { display: flex; gap: 4px; padding: 8px 8px 0; }
+.tabs button { border-radius: 8px 8px 0 0; background: #dcdce8; padding: 7px 14px; }
+.tabs button.active { background: var(--indigo); color: var(--white); }
+.panel { height: 300px; background: #e9e9f1; }
+.panel[hidden] { display: none; }
+.panel.scroll { flex: 1; height: auto; overflow: auto; background: var(--white); padding: 10px; }
+.flowchart { width: 100%; height: auto; }
+.tree ul { margin: 4px 0; padding-left: 18px; }
+.tree li { margin: 3px 0; font-size: 14px; }
+.tree h3 { margin: 0 0 6px; font-size: 15px; }
+.flowchart rect, .flowchart polygon { fill: var(--white); stroke: var(--indigo); stroke-width: 2; }
+.flowchart .terminal rect { fill: var(--indigo-dark); }
+.flowchart .terminal text { fill: var(--white); }
+.flowchart .decision polygon { fill: #eef2ff; }
+.flowchart text { font: 600 12px "Montserrat", sans-serif; fill: var(--black); }
+.flowchart .edge { fill: none; stroke: var(--indigo-dark); stroke-width: 1.6; }
+.flowchart .edge-label { font-size: 11px; fill: var(--indigo); }
+#messages { flex: none; padding: 12px 16px; font-size: 14px; overflow: auto; }
 #messages .ok { color: var(--ok); font-weight: 600; }
 #messages .err { color: var(--danger); }
 #messages li { margin-bottom: 6px; }
 
 @media (max-width: 900px) {
   main.editor { grid-template-columns: 1fr; grid-template-rows: 1fr 260px; }
-  #preview { height: 160px; }
+  .panel { height: 160px; }
 }

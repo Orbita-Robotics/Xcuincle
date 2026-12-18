@@ -5,7 +5,9 @@ import type { BlockError } from "./api/events";
 import { registerBlocks, toolbox } from "./blocks/definitions";
 import { Preview } from "./preview/preview";
 import { stateToProgram, type WorkspaceState } from "./blocks/serializer";
-import { ui } from "./i18n/es";
+import { ui, views } from "./i18n/es";
+import { flowchartSvg } from "./views/flowchart";
+import { treeHtml } from "./views/tree";
 
 const STORAGE_KEY = "robobloques.workspace";
 
@@ -26,7 +28,14 @@ export function mountEditor(root: HTMLElement): { workspace: Blockly.WorkspaceSv
     <main class="editor">
       <div id="workspace"></div>
       <aside class="side">
-        <div id="preview" aria-label="${ui.preview}"></div>
+        <nav class="tabs">
+          <button data-tab="preview" class="active">${views.tabs.preview}</button>
+          <button data-tab="tree">${views.tabs.tree}</button>
+          <button data-tab="flow">${views.tabs.flowchart}</button>
+        </nav>
+        <div id="preview" class="panel" aria-label="${ui.preview}"></div>
+        <div id="tree" class="panel scroll" hidden></div>
+        <div id="flow" class="panel scroll" hidden></div>
         <div id="messages"></div>
       </aside>
     </main>`;
@@ -58,6 +67,19 @@ export function mountEditor(root: HTMLElement): { workspace: Blockly.WorkspaceSv
       name: $<HTMLInputElement>("pname").value.trim() || ui.defaultProgramName,
       team: $<HTMLInputElement>("team").value.trim() || undefined,
     });
+
+  const renderViews = () => {
+    const program = currentProgram();
+    $("tree").innerHTML = treeHtml(program);
+    $("flow").innerHTML = flowchartSvg(program);
+  };
+  root.querySelectorAll<HTMLButtonElement>(".tabs button").forEach((btn) => {
+    btn.onclick = () => {
+      root.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+      for (const id of ["preview", "tree", "flow"]) $(id).hidden = id !== btn.dataset.tab;
+      if (btn.dataset.tab !== "preview") renderViews();
+    };
+  });
 
   const persist = () => {
     try {
