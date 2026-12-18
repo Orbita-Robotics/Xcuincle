@@ -1,0 +1,19 @@
+# Real Go2 on Linux. The backend needs the host network to reach 192.168.123.x and for DDS.
+#   IFACE=enp3s0 docker compose -f docker-compose.yml -f docker-compose.robot.yml up --build
+services:
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_SDK: "1"
+    network_mode: host
+    ports: !reset []
+    environment:
+      DRIVER: go2
+      IFACE: ${IFACE:-enp3s0}
+
+  frontend:
+    environment:
+      BACKEND_URL: http://host.docker.internal:8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

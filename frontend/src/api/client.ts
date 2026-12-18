@@ -1,7 +1,8 @@
 import type { Program } from "./program.types";
 import type { BlockError, PlanResponse, QueueItem, ServerEvent, ValidateResponse } from "./events";
 
-export const API_URL: string = import.meta.env?.VITE_API_URL ?? "http://localhost:8000";
+// Empty = same origin (the Vite dev server proxies to the backend). Set VITE_API_URL to bypass the proxy.
+export const API_URL: string = import.meta.env?.VITE_API_URL ?? "";
 
 export class ApiError extends Error {
   constructor(public status: number, public body: unknown) {
@@ -53,7 +54,10 @@ export function connectWs(
   let beat: ReturnType<typeof setInterval> | undefined;
 
   const open = () => {
-    ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws?role=${role}`);
+    const base = API_URL
+      ? API_URL.replace(/^http/, "ws")
+      : `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}`;
+    ws = new WebSocket(`${base}/ws?role=${role}`);
     ws.onopen = () => {
       onStatus(true);
       if (role === "operator") {

@@ -27,7 +27,7 @@ async def test_walk_forward_integrates_pose(driver):
 
 
 async def test_turn_then_walk_follows_heading(driver):
-    await driver.move(0, 0, math.pi / 2, 1.0)  # 90 degrees left
+    await driver.move(0, 0, 1.0, math.pi / 2)  # 90 degrees left at the 1 rad/s limit
     await driver.move(0.5, 0, 0, 2.0)
     s = driver.state()
     assert s.yaw == pytest.approx(math.pi / 2, rel=0.05)
@@ -62,3 +62,9 @@ async def test_commands_require_connection():
 async def test_unknown_gesture_rejected(driver):
     with pytest.raises(DriverError):
         await driver.gesture("front_flip")
+
+
+async def test_driver_level_clamp(driver):
+    await driver.move(2.0, -3.0, 9.0, 99.0)
+    _, vx, vy, vyaw, dur = [c for c in driver.calls if c[0] == "move"][0]
+    assert (vx, vy, vyaw, dur) == (0.5, -0.5, 1.0, 5.0)

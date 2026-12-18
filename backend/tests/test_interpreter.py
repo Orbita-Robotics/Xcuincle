@@ -73,3 +73,13 @@ async def test_cannot_start_twice(example):
     with pytest.raises(RuntimeError):
         interp.start(example)
     await interp.cancel()
+
+
+async def test_steps_the_driver_cannot_do_are_skipped(example):
+    events = []
+    driver, interp = await make(events=events)
+    driver.capabilities = driver.capabilities - {"sound"}
+    await interp.run(example, "t2")
+    assert [c[0] for c in driver.calls] == ["gesture"]  # play_sound was not called
+    assert {"type": "step_skipped", "id": "s9", "missing": "sound"} in events
+    assert events[-1] == {"type": "program_done"}
