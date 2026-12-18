@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import asyncio
-import math
 import time
 
 from . import timings
 from .base import DriverError, RobotState
+from .kinematics import integrate
 
 
 class MockDriver:
@@ -65,10 +65,7 @@ class MockDriver:
             while remaining > 1e-9:
                 dt = min(self.tick_s, remaining)
                 await self._sleep(dt)
-                # integrate over the simulated step
-                s.x += (vx * math.cos(s.yaw) - vy * math.sin(s.yaw)) * dt
-                s.y += (vx * math.sin(s.yaw) + vy * math.cos(s.yaw)) * dt
-                s.yaw += vyaw * dt
+                integrate(s, vx, vy, vyaw, dt)
                 remaining -= dt
         finally:
             # Cancelled or finished: always end with a stop.
