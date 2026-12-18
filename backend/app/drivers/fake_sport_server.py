@@ -115,11 +115,11 @@ class FakeRobot:
 
     def _advance(self) -> None:
         now = time.monotonic()
-        if self.vel != (0.0, 0.0, 0.0) and now - self._last_move_at > MOVE_TIMEOUT_S:
+        if self.vel != (0.0, 0.0, 0.0) and (now - self._last_move_at) * self.time_scale > MOVE_TIMEOUT_S:
             self.vel = (0.0, 0.0, 0.0)  # the robot stops if Move is not resent
             if self.mode == "moving":
                 self.mode = "standing"
-        dt = now - self._vel_at
+        dt = (now - self._vel_at) * self.time_scale
         vx, vy, vyaw = self.vel
         self.x += (vx * math.cos(self.yaw) - vy * math.sin(self.yaw)) * dt
         self.y += (vx * math.sin(self.yaw) + vy * math.cos(self.yaw)) * dt

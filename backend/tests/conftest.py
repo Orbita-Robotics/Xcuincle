@@ -51,4 +51,28 @@ def _fake_robot_session():
 def fake_robot(_fake_robot_session):
     _fake_robot_session.reset()
     _fake_robot_session.gesture_blocks = False
+    _fake_robot_session.time_scale = 1.0
     return _fake_robot_session
+
+
+@pytest.fixture(params=["mock", "go2"])
+async def harness(request):
+    """The same behaviour suite runs against MockDriver and Go2SdkDriver + fake DDS server."""
+    from tests.contract.harness import SCALE, Harness
+
+    if request.param == "mock":
+        from app.drivers.mock import MockDriver
+
+        driver = MockDriver(time_scale=SCALE)
+        await driver.connect()
+        yield Harness("mock", driver, pose_tolerance=0.05)
+        await driver.disconnect()
+    else:
+        fake = request.getfixturevalue("fake_robot")
+        from app.drivers.go2_sdk import Go2SdkDriver
+
+        fake.time_scale = SCALE
+        driver = Go2SdkDriver(iface="lo", domain_id=1, time_scale=SCALE, timeout_s=5.0)
+        await driver.connect()
+        yield Harness("go2", driver, pose_tolerance=0.15, _fake=fake)
+        await driver.disconnect()
