@@ -13,6 +13,7 @@ from app.drivers.base import RobotDriver
 from app.operator.queue import QueueError
 from app.program.model import Program
 from app.program.planner import plan_program
+from app.program.simulate import simulate
 from app.program.validator import validate_program
 from app.runtime import Runtime
 
@@ -64,6 +65,7 @@ def create_app(settings: Settings | None = None, driver: RobotDriver | None = No
         return {
             "ok": True,
             "total_seconds": steps[-1].t_end if steps else 0.0,
+            "frames": [f.as_dict() for f in simulate(program, settings=settings)],
             "steps": [
                 {"id": s.id, "trigger_id": s.trigger_id, "kind": s.kind, "params": s.params,
                  "t_start": s.t_start, "t_end": s.t_end, "iteration": s.iteration}
