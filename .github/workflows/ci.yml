@@ -5,6 +5,19 @@ on:
   pull_request:
 
 jobs:
+  pre-commit:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: pip install pre-commit
+      # Same hooks as local; the branch rule and the tsc hook (needs node_modules) run elsewhere.
+      - run: pre-commit run --all-files --show-diff-on-failure
+        env:
+          SKIP: no-commit-to-branch,frontend-typecheck
+
   backend:
     runs-on: ubuntu-22.04
     steps:
@@ -33,6 +46,8 @@ jobs:
       - run: npm ci
         working-directory: frontend
       - run: npm run gen:types && git diff --exit-code src/api/program.types.ts
+        working-directory: frontend
+      - run: npx tsc --noEmit
         working-directory: frontend
       - run: npm test
         working-directory: frontend

@@ -1,4 +1,8 @@
-.PHONY: install install-viz install-sdk test test-backend test-frontend test-e2e types dev dev-phone
+.PHONY: hooks install install-viz install-sdk test test-backend test-frontend test-e2e types dev dev-phone
+
+# One-time: enable the git hooks (pre-commit + commit-msg).
+hooks:
+	uvx pre-commit install --hook-type pre-commit --hook-type commit-msg
 
 install:
 	uv venv --python 3.10 backend/.venv
