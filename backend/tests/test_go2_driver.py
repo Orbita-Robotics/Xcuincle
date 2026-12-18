@@ -93,3 +93,39 @@ async def test_state_comes_from_dds_topics(fake_robot, driver):
     assert s.x == pytest.approx(0.8, abs=0.2)
     assert s.battery == 87
     assert driver.stop_calls >= 1
+
+
+def test_whole_app_with_the_go2_driver_and_estop(fake_robot):
+    """REST -> interpreter -> Go2SdkDriver -> DDS -> fake robot, and back with an estop."""
+    import time
+
+    from starlette.testclient import TestClient
+
+    from app.main import create_app
+
+    walk = {
+        "version": 1, "robot": "go2", "name": "w",
+        "triggers": [{"id": "t", "type": "on_start", "body": [
+            {"id": "s1", "type": "action", "action": "stand_up"},
+            {"id": "w", "type": "action", "action": "walk", "params": {"direction": "forward", "seconds": 5}},
+        ]}],
+    }
+    driver = Go2SdkDriver(iface="lo", domain_id=1, timeout_s=5.0)
+    with TestClient(create_app(Settings(driver="go2", dds_domain=1, iface="lo"), driver)) as c:
+        item = c.post("/queue", json=walk).json()
+        c.post(f"/queue/{item['id']}/approve")
+        c.post(f"/queue/{item['id']}/run")
+        deadline = time.time() + 10
+        while "move" not in fake_robot.names("sport") and time.time() < deadline:
+            time.sleep(0.05)
+        assert "move" in fake_robot.names("sport")
+        t0 = time.monotonic()
+        assert c.post("/estop").json() == {"ok": True}
+        latency = time.monotonic() - t0
+        names = fake_robot.names("sport")
+        assert names[-1] == "stopmove"
+        assert latency < 0.5  # includes the DDS round trip and the task unwinding
+        assert c.get("/queue").json()[0]["status"] == "cancelled"
+        n = len(names)
+        time.sleep(0.5)
+        assert "move" not in fake_robot.names("sport")[n:]  # nothing is sent after the stop

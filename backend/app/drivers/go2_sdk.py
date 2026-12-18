@@ -63,6 +63,7 @@ class Go2SdkDriver:
         self.resend_hz = resend_hz
         self.time_scale = time_scale  # > 1 shortens waits and move loops (tests only)
         self.stop_calls = 0
+        self.call_times: dict[str, float] = {}  # SDK call duration per method, for calibration
         self._state = RobotState()
         self._sport: Any = None
         self._stop_client: Any = None  # separate client with a short timeout, so STOP never waits long
@@ -84,8 +85,10 @@ class Go2SdkDriver:
         target = getattr(self, client)
         if target is None:
             raise self._fail(es.ROBOT_NOT_CONNECTED)
+        t0 = time.monotonic()
         try:
             code = await asyncio.to_thread(getattr(target, method), *args)
+            self.call_times[method] = time.monotonic() - t0
         except Exception as exc:  # DDS / SDK exception
             raise self._fail(es.ROBOT_CONNECT_FAILED.format(detail=exc)) from exc
         if code != 0:
