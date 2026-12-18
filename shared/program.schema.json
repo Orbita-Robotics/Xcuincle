@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://robobloques.local/program.schema.json",
+  "title": "Program",
+  "description": "Single source of truth for a RoboBloques program.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "robot", "name", "triggers"],
+  "properties": {
+    "version": { "const": 1 },
+    "robot": { "enum": ["go2"] },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "team": { "type": "string", "maxLength": 80 },
+    "triggers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/Trigger" }
+    }
+  },
+  "$defs": {
+    "Id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "Trigger": {
+      "oneOf": [
+        { "$ref": "#/$defs/OnStartTrigger" },
+        { "$ref": "#/$defs/OnVoiceTrigger" }
+      ]
+    },
+    "OnStartTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "body"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "on_start" },
+        "body": { "$ref": "#/$defs/Body" }
+      }
+    },
+    "OnVoiceTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "phrase", "body"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "on_voice" },
+        "phrase": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "body": { "$ref": "#/$defs/Body" }
+      }
+    },
+    "Body": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/Step" }
+    },
+    "Step": {
+      "oneOf": [
+        { "$ref": "#/$defs/StandUpStep" },
+        { "$ref": "#/$defs/SitDownStep" },
+        { "$ref": "#/$defs/WalkStep" },
+        { "$ref": "#/$defs/TurnStep" },
+        { "$ref": "#/$defs/GestureStep" },
+        { "$ref": "#/$defs/SetLightStep" },
+        { "$ref": "#/$defs/PlaySoundStep" },
+        { "$ref": "#/$defs/RepeatStep" },
+        { "$ref": "#/$defs/WaitStep" }
+      ]
+    },
+    "StandUpStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "action"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "action" },
+        "action": { "const": "stand_up" }
+      }
+    },
+    "SitDownStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "action"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "action" },
+        "action": { "const": "sit_down" }
+      }
+    },
+    "WalkStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "action", "params"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "action" },
+        "action": { "const": "walk" },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["direction", "seconds"],
+          "properties": {
+            "direction": { "enum": ["forward", "backward", "left", "right"] },
+            "seconds": { "type": "number", "exclusiveMinimum": 0 },
+            "speed": { "type": "number", "exclusiveMinimum": 0, "description": "m/s; clamped by the backend." }
+          }
+        }
+      }
+    },
+    "TurnStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "action", "params"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "action" },
+        "action": { "const": "turn" },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["direction", "seconds"],
+          "properties": {
+            "direction": { "enum": ["left", "right"] },
+            "seconds": { "type": "number", "exclusiveMinimum": 0 },
+            "speed": { "type": "number", "exclusiveMinimum": 0, "description": "rad/s; clamped by the backend." }
+          }
+        }
+      }
+    },
+    "GestureStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "action", "params"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "action" },
+        "action": { "const": "gesture" },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": { "enum": ["hello", "stretch", "content", "heart", "dance1", "dance2"] }
+          }
+        }
+      }
+    },
+    "SetLightStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "action", "params"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "action" },
+        "action": { "const": "set_light" },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level"],
+          "properties": { "level": { "type": "integer", "minimum": 0, "maximum": 10 } }
+        }
+      }
+    },
+    "PlaySoundStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "action", "params"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "action" },
+        "action": { "const": "play_sound" },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sound_id"],
+          "properties": { "sound_id": { "type": "string", "minLength": 1, "maxLength": 64 } }
+        }
+      }
+    },
+    "RepeatStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "times", "body"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "repeat" },
+        "times": { "type": "integer", "minimum": 1 },
+        "body": { "$ref": "#/$defs/Body" }
+      }
+    },
+    "WaitStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "seconds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "type": { "const": "wait" },
+        "seconds": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}
