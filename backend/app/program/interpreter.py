@@ -84,9 +84,20 @@ class Interpreter:
             await self.emit({"type": "step_started", "id": step.id, "iteration": path})
             if isinstance(step, WaitStep):
                 await self._sleep(limits.clamp_duration(step.seconds, self.settings))
+            elif (missing := self._missing_capability(step)) is not None:
+                await self.emit({"type": "step_skipped", "id": step.id, "missing": missing})
             else:
                 await self._do_action(step)
             await self.emit({"type": "step_finished", "id": step.id, "iteration": path})
+
+    def _missing_capability(self, step: ActionStep) -> str | None:
+        a, p = step.action, step.params
+        needed = {
+            "walk": "walk", "turn": "turn", "set_light": "light", "play_sound": "sound",
+        }.get(a)
+        if a == "gesture":
+            needed = f"gesture:{p.get('name')}"
+        return needed if needed and needed not in self.driver.capabilities else None
 
     async def _do_action(self, step: ActionStep) -> None:
         s, p, d = self.settings, step.params, self.driver

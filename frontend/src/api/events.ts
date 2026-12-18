@@ -14,6 +14,7 @@ export type ServerEvent =
   | ({ type: "robot_state" } & RobotState)
   | { type: "step_started"; id: string; iteration: number[] }
   | { type: "step_finished"; id: string; iteration: number[] }
+  | { type: "step_skipped"; id: string; missing: string }
   | { type: "program_done" }
   | { type: "estop"; reason: string }
   | { type: "error"; message: string };
