@@ -7,15 +7,19 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "gen:types": "json2ts -i ../shared/program.schema.json -o src/api/program.types.ts --additionalProperties=false"
+    "gen:types": "json2ts -i ../shared/program.schema.json -o src/api/program.types.ts --additionalProperties=false",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/three": "^0.169.0",
     "json-schema-to-typescript": "^15.0.0",
     "typescript": "^5.4.0",
     "vite": "^5.4.0",
     "vitest": "^2.1.0"
   },
   "dependencies": {
-    "blockly": "^11.2.2"
+    "blockly": "^11.2.2",
+    "three": "^0.169.0"
   }
 }
