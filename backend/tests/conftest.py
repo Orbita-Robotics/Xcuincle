@@ -1,0 +1,38 @@
+import copy
+
+import pytest
+
+from app.program.model import Program
+
+EXAMPLE = {
+    "version": 1,
+    "robot": "go2",
+    "name": "Welcome",
+    "team": "Team",
+    "triggers": [
+        {"id": "t1", "type": "on_start", "body": [
+            {"id": "s1", "type": "action", "action": "stand_up"},
+            {"id": "s2", "type": "action", "action": "walk", "params": {"direction": "forward", "seconds": 3}},
+            {"id": "s3", "type": "action", "action": "gesture", "params": {"name": "hello"}},
+            {"id": "s4", "type": "repeat", "times": 2, "body": [
+                {"id": "s5", "type": "action", "action": "gesture", "params": {"name": "dance1"}},
+                {"id": "s6", "type": "wait", "seconds": 1},
+            ]},
+            {"id": "s7", "type": "action", "action": "sit_down"},
+        ]},
+        {"id": "t2", "type": "on_voice", "phrase": "dame la pata", "body": [
+            {"id": "s8", "type": "action", "action": "gesture", "params": {"name": "hello"}},
+            {"id": "s9", "type": "action", "action": "play_sound", "params": {"sound_id": "ladrido_sofi"}},
+        ]},
+    ],
+}
+
+
+@pytest.fixture
+def example_dict():
+    return copy.deepcopy(EXAMPLE)
+
+
+@pytest.fixture
+def example(example_dict):
+    return Program.model_validate(example_dict)
