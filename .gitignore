@@ -10,3 +10,5 @@ dist/
 coverage/
 .env
 *.egg-info/
+test-results/
+playwright-report/

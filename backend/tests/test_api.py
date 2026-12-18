@@ -56,6 +56,7 @@ def test_plan_returns_timed_steps():
         body = c.post("/programs/plan", json=EXAMPLE).json()
         assert body["steps"][0]["t_start"] == 0
         assert body["total_seconds"] == pytest.approx(body["steps"][-1]["t_end"])
+        assert body["frames"][0]["mode"] == "sitting" and len(body["frames"]) > 100
         bad = copy.deepcopy(EXAMPLE)
         bad["triggers"][0]["body"][1]["params"]["seconds"] = 99
         assert c.post("/programs/plan", json=bad).status_code == 422

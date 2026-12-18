@@ -3,6 +3,7 @@ import * as Es from "blockly/msg/es";
 import { ApiError, api } from "./api/client";
 import type { BlockError } from "./api/events";
 import { registerBlocks, toolbox } from "./blocks/definitions";
+import { Preview } from "./preview/preview";
 import { stateToProgram, type WorkspaceState } from "./blocks/serializer";
 import { ui } from "./i18n/es";
 
@@ -18,6 +19,7 @@ export function mountEditor(root: HTMLElement): { workspace: Blockly.WorkspaceSv
       <input id="team" placeholder="${ui.teamName}" />
       <input id="pname" placeholder="${ui.programName}" />
       <span class="spacer"></span>
+      <button id="play">${ui.play}</button>
       <button id="validate">${ui.validate}</button>
       <button id="send" class="primary">${ui.sendToOperator}</button>
     </header>
@@ -32,6 +34,7 @@ export function mountEditor(root: HTMLElement): { workspace: Blockly.WorkspaceSv
   const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const workspace = Blockly.inject($("workspace"), {
     toolbox,
+    media: "/blockly-media/",
     trashcan: true,
     grid: { spacing: 24, length: 2, colour: "#e5e5ee", snap: true },
     zoom: { controls: true, wheel: true, startScale: 0.9 },
@@ -105,6 +108,19 @@ export function mountEditor(root: HTMLElement): { workspace: Blockly.WorkspaceSv
     if (!(await check())) return;
     await api.submit(currentProgram());
     say(`<p class="ok">${ui.sent}</p>`);
+  });
+
+  const preview = new Preview($("preview"));
+  let lit: string | null = null;
+  preview.onStep = (id) => {
+    if (lit && lit !== id) workspace.highlightBlock(lit, false);
+    if (id && id !== lit) workspace.highlightBlock(id, true);
+    lit = id;
+  };
+  $("play").onclick = guard(async () => {
+    if (!(await check())) return;
+    const plan = await api.plan(currentProgram());
+    preview.play(plan.frames);
   });
 
   window.addEventListener("resize", () => Blockly.svgResize(workspace));
