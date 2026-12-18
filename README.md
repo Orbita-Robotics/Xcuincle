@@ -34,6 +34,22 @@ make test-e2e           # Playwright: team -> operator -> run -> STOP
 make install-sdk        # optional: lets the Go2 driver tests run against the fake robot
 ```
 
+## MuJoCo view (optional, kinematic)
+
+A more faithful 3D render of a program with the real Go2 model from
+[unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco). The base follows the same
+simulation as the preview; the joints use hand-tuned keyframes per gesture. There is **no physics**:
+the walk is drawn, not simulated (a real gait would need an RL policy).
+
+```bash
+make install-viz
+git clone https://github.com/unitreerobotics/unitree_mujoco.git ~/unitree_mujoco
+export UNITREE_MUJOCO_DIR=~/unitree_mujoco
+cd backend
+MUJOCO_GL=egl .venv/bin/python -m scripts.mujoco_view program.json --out run.mp4   # works over SSH
+.venv/bin/python -m scripts.mujoco_view program.json                               # interactive window
+```
+
 ## Layout
 
 - `shared/program.schema.json`: the one program format (source of truth).

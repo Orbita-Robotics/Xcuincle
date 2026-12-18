@@ -1,4 +1,4 @@
-.PHONY: install install-sdk test test-backend test-frontend test-e2e types dev dev-phone
+.PHONY: install install-viz install-sdk test test-backend test-frontend test-e2e types dev dev-phone
 
 install:
 	uv venv --python 3.10 backend/.venv
@@ -20,6 +20,9 @@ install-sdk:
 	uv pip install --python backend/.venv/bin/python numpy opencv-python-headless "cyclonedds==0.10.2"
 	uv pip install --python backend/.venv/bin/python --no-deps \
 	  "git+https://github.com/unitreerobotics/unitree_sdk2_python.git@814556d15970dd2ecf1c9984e845ca02ab07e206"
+
+install-viz:
+	uv pip install --python backend/.venv/bin/python -e "backend[viz]"
 
 test-e2e:
 	cd frontend && npx playwright test
