@@ -9,6 +9,7 @@ class Settings(BaseSettings):
 
     driver: Literal["mock", "go2"] = "mock"
     iface: str = "enp3s0"
+    dds_domain: int = 0  # 0 on the real robot; the fake server uses 1 on lo
     mock_time_scale: float = 1.0  # >1 runs the mock faster than real time (tests)
     state_hz: float = 20.0
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]

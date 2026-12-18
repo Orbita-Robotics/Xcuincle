@@ -16,3 +16,22 @@ ERRORS = {
     "empty_phrase": "La frase de voz no puede estar vacía.",
     "bad_param": "Falta o es inválido el parámetro «{param}».",
 }
+
+# Robot / driver errors shown to the operator. Keys are SDK RPC and sport error codes.
+ROBOT_ERRORS = {
+    3102: "No se pudo enviar el comando al robot. Revisa el cable de red.",
+    3103: "El robot no reconoce ese comando (versión del SDK).",
+    3104: "El robot no respondió a tiempo. Revisa la conexión.",
+    3105: "La respuesta del robot no corresponde al comando.",
+    3202: "El robot tuvo un error interno.",
+    3203: "Este robot no tiene implementado ese comando.",
+    3204: "El robot rechazó los parámetros del comando.",
+    3205: "Otro control tiene el mando del robot.",
+    4201: "El robot tardó demasiado en responder.",
+    4202: "El modo de movimiento del robot no está iniciado.",
+}
+ROBOT_UNKNOWN_CODE = "El robot devolvió el error {code}."
+ROBOT_NOT_CONNECTED = "El robot no está conectado."
+ROBOT_SDK_MISSING = "Falta instalar el SDK de Unitree en esta computadora."
+ROBOT_CONNECT_FAILED = "No se pudo iniciar la conexión con el robot ({detail})."
+ROBOT_FORBIDDEN_GESTURE = "El truco «{name}» no está permitido."

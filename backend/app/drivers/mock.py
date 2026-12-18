@@ -3,6 +3,9 @@ from __future__ import annotations
 import asyncio
 import time
 
+from app.config import get_settings
+from app.safety import limits
+
 from . import timings
 from .base import DriverError, RobotState
 from .kinematics import integrate
@@ -57,6 +60,8 @@ class MockDriver:
 
     async def move(self, vx: float, vy: float, vyaw: float, duration_s: float) -> None:
         self._require_connected()
+        vx, vy, vyaw = limits.clamp_velocity(vx, vy, vyaw, get_settings())
+        duration_s = limits.clamp_duration(duration_s, get_settings())
         self._log("move", vx, vy, vyaw, duration_s)
         s = self._state
         s.mode = "moving"
