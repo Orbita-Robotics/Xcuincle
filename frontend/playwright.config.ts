@@ -10,7 +10,7 @@ export default defineConfig({
       command: "../backend/.venv/bin/uvicorn app.main:app --port 8000",
       cwd: "../backend",
       url: "http://localhost:8000/state",
-      env: { MOCK_TIME_SCALE: "20" },
+      env: { MOCK_TIME_SCALE: "4" },
       reuseExistingServer: false,
     },
     {
