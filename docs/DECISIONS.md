@@ -25,3 +25,42 @@ Deviations from the original brief and choices made along the way.
   computed per trigger.
 - **Depth limit:** the trigger body is level 1 and each nested `repeat` adds one; max 3.
 - **Out-of-range speeds are clamped, not rejected** (`speed: 2.0` runs at 0.5 m/s).
+
+## Phase 3-4 (web)
+
+- **Preview does not use the live robot.** `POST /programs/plan` also returns simulated pose
+  `frames` (same integration code as the mock driver), so students preview before approval without
+  moving the robot. The operator screen uses the live `robot_state` instead.
+- **One origin for the browser.** The Vite dev server proxies the API and `/ws` to the backend, so
+  HTTPS works on the phone (speech recognition needs a secure context) with no mixed content.
+- **Closing the operator tab triggers an estop** (watchdog: connection lost). Intended.
+- The 4/4 safety checklist is enforced in the operator screen, not by the server's `/run`.
+
+## Phase 5 (real driver)
+
+SDK facts, read from `unitree_sdk2_python` @ `814556d` (the pinned commit; the package is not on PyPI):
+
+- Every `SportClient` method returns an int code (0 = OK). Gestures are request/response and block
+  the calling thread, so the driver runs them in worker threads and, after the call returns, waits out
+  whatever is left of the expected duration (works whether the robot's call blocks or returns at once).
+  `Go2SdkDriver.call_times` records the real call durations; `smoke_real` prints them for calibration.
+- **`Move` is a no-reply call.** The SDK code does not say whether it must be resent, so the driver
+  resends it at ~10 Hz for `duration_s` and always finishes with `StopMove`. Verify on robot day.
+- **No audio API on the Go2 SDK** (`VuiClient` has switch/volume/brightness only). The driver does not
+  advertise `sound`; the interpreter skips `play_sound` steps with a `step_skipped` event instead of failing.
+- Light = `VuiClient.SetBrightness(0-10)` (brightness, not color).
+- `stand_up()` = `StandUp` then `BalanceStand` (so `Move` works). Unverified: check on the robot.
+- `sit_down()` = `StandDown` (as specified). The `sit` gesture maps to `Sit` but is not exposed to blocks.
+- **STOP uses its own `SportClient` with a 1 s timeout**, so an estop never waits behind a slow call.
+- `StopMove` does not cancel a gesture already in progress, so the estop stops walking but cannot
+  interrupt a dance. Only `Damp` would, and it is never used by default (the robot would collapse).
+- The driver clamps velocity, duration and light level itself (second line of defence after the
+  interpreter). `MockDriver` does the same, so both behave identically.
+- State topics `rt/sportmodestate` (pose) and `rt/lowstate` (battery) are used for `state()`. Their
+  names come from memory of Unitree docs, **not from SDK code**: `check_network.py` verifies the first one.
+- `fake_sport_server.py` uses the SDK's own `rpc.Server`, so the real `SportClient` talks to it. Gaps:
+  the fake handles requests one at a time and its gesture timing, Move timeout (1 s) and topic names
+  are assumptions. `ChannelFactoryInitialize` is a per-process singleton, so tests share one fake robot
+  on domain 1 / `lo`.
+- The contract suite (`tests/contract`) runs identical behaviour tests on `MockDriver` and on
+  `Go2SdkDriver` + fake server. The Go2 pose tolerance is wider (0.15 m) because it is measured through DDS.
