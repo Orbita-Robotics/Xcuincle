@@ -16,9 +16,9 @@ export function buildSimpleGo2(): RobotModel {
   const body = new THREE.Group();
   group.add(body);
 
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.28), mat(0x1e1b4b));
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.28), mat(0xf4f3ff));
   body.add(torso);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.2), mat(0x3730a3));
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.2), mat(0xffffff));
   head.position.set(0.38, 0.04, 0);
   body.add(head);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.03), new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0x000000 }));
@@ -29,7 +29,7 @@ export function buildSimpleGo2(): RobotModel {
   for (const [lx, lz] of [[0.22, 0.15], [0.22, -0.15], [-0.22, 0.15], [-0.22, -0.15]]) {
     const pivot = new THREE.Group();
     pivot.position.set(lx, -0.06, lz);
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.06), mat(0x0a0a0a));
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.06), mat(0xdcd8ff));
     leg.position.y = -0.13;
     pivot.add(leg);
     body.add(pivot);

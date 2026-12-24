@@ -79,3 +79,14 @@ SDK facts, read from `unitree_sdk2_python` @ `814556d` (the pinned commit; the p
 - **`simulate()` changed slightly:** frames now carry `gesture`, and `stand_up`/`sit_down` change the
   posture at the start of the step instead of at the end, so animations have the right target while the
   step plays. `MockDriver` still changes mode when the action finishes.
+
+## UI redesign (visual only)
+
+The editor, operator and voice screens follow the team's mockup: grey background, white rounded cards,
+black and violet (`--blue` in `frontend/src/base.css`), a shared side menu (`frontend/src/shell.ts`),
+Plus Jakarta Sans for headings and Inter for text, and Blockly's `zelos` renderer with a custom theme.
+
+Scope: restyle only. Everything in the mockup that the system does not do yet was left out on purpose:
+timeline view, custom sounds and recording, the humanoid selector, the movements palette, challenges,
+home and settings pages, and the safety checklist in the editor. The operator's own checklist is unchanged.
+Element ids, class names that tests use (`.card` for queue items) and all Spanish texts were kept.

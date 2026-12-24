@@ -124,3 +124,15 @@ export const voiceUi = {
   voiceOff: "El operador no ha activado el modo voz.",
   busy: "El robot está ocupado.",
 } as const;
+
+export const shell = {
+  brand: "RoboBloques",
+  tagline: "Taller de robótica",
+  editor: "Editor",
+  operator: "Operador",
+  voice: "Voz",
+  yourProgram: "Tu programa",
+  battery: "Batería",
+  position: "Posición",
+  mode: "Modo",
+} as const;

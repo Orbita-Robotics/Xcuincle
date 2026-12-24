@@ -1,5 +1,6 @@
 import { api } from "../api/client";
 import { voiceUi as t } from "../i18n/es";
+import { nav } from "../shell";
 
 type Recognition = {
   lang: string;
@@ -29,11 +30,19 @@ export function mountVoice(root: HTMLElement): () => void {
   const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
   const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
   root.innerHTML = `
-    <header class="bar"><h1>${t.title}</h1><span class="spacer"></span><a class="link" href="#/">Editor</a></header>
-    <main class="voice">
-      <button id="mic" class="primary big">${t.start}</button>
-      <p id="heard"></p><p id="result"></p>
-    </main>`;
+    <div class="shell">
+      ${nav("voice")}
+      <div class="page">
+        <header class="top"><div class="grow"><h1>${t.title}</h1></div></header>
+        <main class="voice surface">
+          <button id="mic" class="orb">${t.start}</button>
+          <div class="said">
+            <p id="heard" aria-live="polite"></p>
+            <p id="result" aria-live="polite"></p>
+          </div>
+        </main>
+      </div>
+    </div>`;
   const mic = root.querySelector<HTMLButtonElement>("#mic")!;
   const heard = root.querySelector<HTMLElement>("#heard")!;
   const result = root.querySelector<HTMLElement>("#result")!;
@@ -62,6 +71,7 @@ export function mountVoice(root: HTMLElement): () => void {
     if (on) rec.start();
     else rec.stop();
     mic.textContent = on ? t.stop : t.start;
+    mic.classList.toggle("listening", on);
     if (on) heard.textContent = t.listening;
   };
   return () => {
