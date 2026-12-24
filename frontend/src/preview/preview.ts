@@ -23,12 +23,12 @@ export class Preview {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     container.appendChild(this.renderer.domElement);
-    this.scene.background = new THREE.Color(0xe9e9f1);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8888aa, 1.1));
+    this.scene.background = new THREE.Color(0x3a1fd6);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x6d58f0, 1.2));
     const sun = new THREE.DirectionalLight(0xffffff, 1.2);
     sun.position.set(3, 5, 2);
     this.scene.add(sun);
-    const grid = new THREE.GridHelper(20, 40, 0x3730a3, 0xbbbbd0);
+    const grid = new THREE.GridHelper(20, 40, 0x8f80f5, 0x5a43e6);
     this.scene.add(grid);
     this.scene.add(this.model.group);
     // swap in the real mesh if available
@@ -100,7 +100,7 @@ export class Preview {
     mesh.emissiveIntensity = this.pose.light / 10;
     // camera follows the robot softly
     const target = new THREE.Vector3(x, 0.2, z);
-    this.camera.position.lerp(new THREE.Vector3(x + 2.2, 1.8, z + 2.6), 0.05);
+    this.camera.position.lerp(new THREE.Vector3(x + 1.5, 1.2, z + 1.8), 0.05);
     this.camera.lookAt(target);
   }
 
