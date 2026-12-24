@@ -5,7 +5,9 @@ import type { BlockError } from "./api/events";
 import { registerBlocks, toolbox } from "./blocks/definitions";
 import { Preview } from "./preview/preview";
 import { stateToProgram, type WorkspaceState } from "./blocks/serializer";
-import { ui, views } from "./i18n/es";
+import { shell, ui, views } from "./i18n/es";
+import { nav } from "./shell";
+import { theme } from "./blocks/theme";
 import { flowchartSvg } from "./views/flowchart";
 import { treeHtml } from "./views/tree";
 
@@ -16,36 +18,48 @@ export function mountEditor(root: HTMLElement): { workspace: Blockly.WorkspaceSv
   registerBlocks();
 
   root.innerHTML = `
-    <header class="bar">
-      <h1>RoboBloques</h1>
-      <input id="team" placeholder="${ui.teamName}" />
-      <input id="pname" placeholder="${ui.programName}" />
-      <span class="spacer"></span>
-      <button id="play">${ui.play}</button>
-      <button id="validate">${ui.validate}</button>
-      <button id="send" class="primary">${ui.sendToOperator}</button>
-    </header>
-    <main class="editor">
-      <div id="workspace"></div>
-      <aside class="side">
-        <nav class="tabs">
-          <button data-tab="preview" class="active">${views.tabs.preview}</button>
-          <button data-tab="tree">${views.tabs.tree}</button>
-          <button data-tab="flow">${views.tabs.flowchart}</button>
-        </nav>
-        <div id="preview" class="panel" aria-label="${ui.preview}"></div>
-        <div id="tree" class="panel scroll" hidden></div>
-        <div id="flow" class="panel scroll" hidden></div>
-        <div id="messages"></div>
-      </aside>
-    </main>`;
+    <div class="shell">
+      ${nav("editor")}
+      <div class="page">
+        <header class="top">
+          <div class="grow">
+            <input id="pname" class="title-input" placeholder="${ui.programName}" aria-label="${ui.programName}" />
+            <input id="team" class="team-input" placeholder="${ui.teamName}" aria-label="${ui.teamName}" />
+          </div>
+          <div class="actions-top">
+            <button id="play">${ui.play}</button>
+            <button id="validate">${ui.validate}</button>
+            <button id="send" class="primary">${ui.sendToOperator}</button>
+          </div>
+        </header>
+        <main class="editor">
+          <section class="surface prog">
+            <h2>${shell.yourProgram}</h2>
+            <div id="workspace"></div>
+          </section>
+          <aside class="surface side">
+            <nav class="tabs">
+              <button data-tab="preview" class="active">${views.tabs.preview}</button>
+              <button data-tab="tree">${views.tabs.tree}</button>
+              <button data-tab="flow">${views.tabs.flowchart}</button>
+            </nav>
+            <div id="preview" class="panel" aria-label="${ui.preview}"></div>
+            <div id="tree" class="panel scroll" hidden></div>
+            <div id="flow" class="panel scroll" hidden></div>
+            <div id="messages" aria-live="polite"></div>
+          </aside>
+        </main>
+      </div>
+    </div>`;
 
   const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const workspace = Blockly.inject($("workspace"), {
     toolbox,
+    theme,
+    renderer: "zelos",
     media: "/blockly-media/",
     trashcan: true,
-    grid: { spacing: 24, length: 2, colour: "#e5e5ee", snap: true },
+    grid: { spacing: 24, length: 2, colour: "#dcdce8", snap: true },
     zoom: { controls: true, wheel: true, startScale: 0.9 },
   });
 

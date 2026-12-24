@@ -3,12 +3,12 @@ import "blockly/blocks";
 import { blocks as t } from "../i18n/es";
 
 export const COLORS = {
-  body: "#111111",
-  tricks: "#4f46e5",
-  voice: "#16a34a",
-  light: "#f59e0b",
-  control: "#52525b",
-  events: "#1e1b4b",
+  body: "#0d0d12",
+  tricks: "#4b2fe8",
+  voice: "#1c8a5c",
+  light: "#d97706",
+  control: "#6b6b80",
+  events: "#3a1fd6",
 } as const;
 
 const dropdown = (labels: Record<string, string>) => Object.entries(labels).map(([v, l]) => [l, v]);
