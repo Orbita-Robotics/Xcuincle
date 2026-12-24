@@ -1,6 +1,7 @@
 import { api, connectWs, type Connection } from "../api/client";
 import type { QueueItem, RobotState } from "../api/events";
-import { operator as t } from "../i18n/es";
+import { operator as t, shell } from "../i18n/es";
+import { nav } from "../shell";
 import { Preview } from "../preview/preview";
 import { esc } from "../views/describe";
 import { flowchartSvg } from "../views/flowchart";
@@ -9,27 +10,32 @@ import { canApprove, canReject, canRun } from "./rules";
 
 export function mountOperator(root: HTMLElement): () => void {
   root.innerHTML = `
-    <header class="bar">
-      <h1>${t.title}</h1>
-      <span id="conn" class="pill off">${t.disconnected}</span>
-      <span class="spacer"></span>
-      <label class="switch"><input id="voice" type="checkbox" /> ${t.voiceMode}</label>
-      <a class="link" href="#/">Editor</a>
-    </header>
-    <div id="estop-banner" hidden>${t.estopBanner}</div>
-    <main class="operator">
-      <section class="queue">
-        <h2>${t.queue}</h2>
-        <div id="items"></div>
-      </section>
-      <section class="detail">
-        <div id="detail"><p class="empty">${t.select}</p></div>
-      </section>
-      <aside class="side">
-        <div id="op-preview" class="panel"></div>
-        <div id="robot-info"></div>
-      </aside>
-    </main>
+    <div class="shell">
+      ${nav("operator")}
+      <div class="page">
+        <header class="top">
+          <div class="grow"><h1>${t.title}</h1></div>
+          <div class="actions-top">
+            <span id="conn" class="pill off">${t.disconnected}</span>
+            <label class="switch"><input id="voice" type="checkbox" /> ${t.voiceMode}</label>
+          </div>
+        </header>
+        <div id="estop-banner" hidden>${t.estopBanner}</div>
+        <main class="operator">
+          <section class="surface queue">
+            <h2>${t.queue}</h2>
+            <div id="items"></div>
+          </section>
+          <section class="surface detail">
+            <div id="detail"><p class="empty">${t.select}</p></div>
+          </section>
+          <aside class="side-col">
+            <div id="op-preview" class="panel"></div>
+            <div id="robot-info" class="surface"></div>
+          </aside>
+        </main>
+      </div>
+    </div>
     <button id="stop" class="stop" aria-label="${t.stop}">${t.stop}</button>`;
 
   const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
@@ -59,7 +65,11 @@ export function mountOperator(root: HTMLElement): () => void {
   );
 
   function renderInfo(s: RobotState) {
-    $("robot-info").textContent = `x ${s.x.toFixed(2)} m · y ${s.y.toFixed(2)} m · ${s.mode} · 🔋 ${Math.round(s.battery)}%`;
+    const pct = Math.max(0, Math.min(100, Math.round(s.battery)));
+    $("robot-info").innerHTML = `
+      <div class="tile"><small>${shell.position}</small><b>${s.x.toFixed(2)} m, ${s.y.toFixed(2)} m</b></div>
+      <div class="tile"><small>${shell.mode}</small><b>${esc(s.mode)}</b></div>
+      <div class="tile wide"><small>${shell.battery} · ${pct}%</small><span class="meter"><i style="width:${pct}%"></i></span></div>`;
   }
 
   const current = () => items.find((i) => i.id === selected);
